@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BLOB SLASH — a motion-controlled jelly game</title>
+<meta name="description" content="Wave your hands at the webcam to fling a squishy jelly blob through flying targets. No libraries, no build step — just canvas and frame-difference motion tracking." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="game"></canvas>
+  <video id="cam" playsinline autoplay muted></video>
+
+  <!-- ── HUD ───────────────────────────────────────── -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="score-wrap">
+        <span class="score-label">score</span>
+        <span id="score">0</span>
+      </div>
+      <div id="combo" class="combo"></div>
+    </div>
+    <div class="hud-right">
+      <div id="lives" class="lives"></div>
+      <div class="best-wrap"><span class="score-label">best</span> <span id="best">0</span></div>
+    </div>
+  </div>
+
+  <!-- ── Signal meter (shows the motion tracker is seeing you) ── -->
+  <div id="signal" class="hidden">
+    <span class="signal-label">motion</span>
+    <div class="signal-bar"><i id="signal-fill"></i></div>
+  </div>
+
+  <!-- ── Panels ────────────────────────────────────── -->
+  <div id="panel">
+
+    <section data-screen="intro">
+      <h1 class="title">BLOB<span>SLASH</span></h1>
+      <p class="tagline">A squishy jelly follows your hands. Swing fast to slice.</p>
+      <ul class="rules">
+        <li><b class="c-good">Jellies</b> — slash them for points, chain them for combos</li>
+        <li><b class="c-bad">Bombs</b> — do not touch, they cost a life</li>
+        <li><b class="c-gold">Golden</b> — big points and a moment of slow motion</li>
+        <li>Let a jelly fall off screen and you lose a life</li>
+      </ul>
+      <div class="btn-row">
+        <button id="btn-cam" class="btn btn-primary">Use camera</button>
+        <button id="btn-mouse" class="btn">Use mouse</button>
+      </div>
+      <p class="fineprint">Camera stays on your machine — nothing is uploaded or recorded.</p>
+    </section>
+
+    <section data-screen="loading">
+      <div class="spinner"></div>
+      <p class="tagline">Waking up the camera…</p>
+    </section>
+
+    <section data-screen="error">
+      <h2 class="panel-h">No camera signal</h2>
+      <p id="error-msg" class="tagline"></p>
+      <div class="btn-row">
+        <button id="btn-retry" class="btn btn-primary">Try again</button>
+        <button id="btn-mouse-2" class="btn">Play with mouse</button>
+      </div>
+    </section>
+
+    <section data-screen="calibrate">
+      <h2 class="panel-h">Wave hello</h2>
+      <p class="tagline">Stand back a little and wave a hand so I can find you.</p>
+      <div class="calib-bar"><i id="calib-fill"></i></div>
+      <p class="fineprint">Tip: a bright, still background works best.</p>
+    </section>
+
+    <section data-screen="countdown">
+      <div id="count-num" class="count-num">3</div>
+    </section>
+
+    <section data-screen="paused">
+      <h2 class="panel-h">Paused</h2>
+      <div class="btn-row">
+        <button id="btn-resume" class="btn btn-primary">Resume</button>
+        <button id="btn-quit" class="btn">Quit</button>
+      </div>
+    </section>
+
+    <section data-screen="over">
+      <h2 class="panel-h">Splat.</h2>
+      <div class="final">
+        <div><span class="score-label">score</span><b id="final-score">0</b></div>
+        <div><span class="score-label">best chain</span><b id="final-combo">0</b></div>
+        <div><span class="score-label">sliced</span><b id="final-sliced">0</b></div>
+      </div>
+      <p id="new-best" class="new-best hidden">new personal best</p>
+      <div class="btn-row">
+        <button id="btn-again" class="btn btn-primary">Again</button>
+        <button id="btn-menu" class="btn">Menu</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ── Settings dock ─────────────────────────────── -->
+  <div id="dock">
+    <label class="dock-item" title="How much movement counts as a swing">
+      <span>sensitivity</span>
+      <input id="opt-sens" type="range" min="1" max="10" step="1" value="6" />
+    </label>
+    <button id="opt-mirror" class="dock-btn is-on" title="Mirror the camera">mirror</button>
+    <button id="opt-feed" class="dock-btn is-on" title="Show the camera feed behind the game">feed</button>
+    <button id="opt-sound" class="dock-btn is-on" title="Sound effects">sound</button>
+    <button id="opt-pause" class="dock-btn" title="Pause (Esc)">pause</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
